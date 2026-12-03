@@ -91,6 +91,7 @@ export default function SettingsPage() {
   };
 
   const updateSupplement = (index: number, field: 'name' | 'detail' | 'fiber_g' | 'soluble_fiber_g', value: string) => {
+    if (field === 'fiber_g' || field === 'soluble_fiber_g') openFiber(supplements[index].id);
     setSupplements((prev) =>
       prev.map((s, i) => {
         if (i !== index) return s;
@@ -100,6 +101,14 @@ export default function SettingsPage() {
       })
     );
   };
+
+  // Fiber inputs only matter for something like psyllium, so they stay hidden on a
+  // row until it has a value or "+ fiber" is clicked. Keyed by id, and kept open
+  // once shown so clearing the box mid-edit doesn't make it vanish.
+  const [fiberOpen, setFiberOpen] = useState<Set<string>>(new Set());
+  const showsFiber = (s: Supplement) =>
+    fiberOpen.has(s.id) || s.fiber_g != null || s.soluble_fiber_g != null;
+  const openFiber = (id: string) => setFiberOpen((prev) => new Set(prev).add(id));
 
   const removeSupplement = (index: number) => {
     setSupplements((prev) => prev.filter((_, i) => i !== index));
@@ -447,6 +456,16 @@ export default function SettingsPage() {
                         {/* Only psyllium has ever had one, but the dose belongs in
                             config rather than in the code, and changing it must not
                             restate fiber totals already logged. */}
+                        {!showsFiber(s) ? (
+                          <button
+                            type="button"
+                            onClick={() => openFiber(s.id)}
+                            className="shrink-0 whitespace-nowrap px-1 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                          >
+                            + fiber
+                          </button>
+                        ) : (
+                        <>
                         <input
                           type="number"
                           min="0"
@@ -468,6 +487,8 @@ export default function SettingsPage() {
                           aria-label="Soluble fiber grams per dose"
                           className="block w-24 shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         />
+                        </>
+                        )}
                       </div>
                     </div>
                     <button
