@@ -13,6 +13,7 @@ export interface NutritionUpdate {
   fat_g?: number;
   saturated_fat_g?: number;
   fiber_g?: number;
+  soluble_fiber_g?: number;
   added_sugar_g?: number;
   sodium_mg?: number;
   potassium_mg?: number;
@@ -26,6 +27,7 @@ const NON_NEGATIVE_FIELDS: Array<[keyof NutritionUpdate, string]> = [
   ['fat_g', 'Fat'],
   ['saturated_fat_g', 'Saturated fat'],
   ['fiber_g', 'Fiber'],
+  ['soluble_fiber_g', 'Soluble fiber'],
   ['added_sugar_g', 'Sugar'],
   ['sodium_mg', 'Sodium'],
   ['potassium_mg', 'Potassium'],

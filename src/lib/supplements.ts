@@ -19,3 +19,15 @@ export function supplementFiberBonus(
     .filter((s) => taken.has(s.id))
     .reduce((total, s) => total + (Number(s.fiber_g) || 0), 0);
 }
+
+/** The soluble share of supplementFiberBonus, from each supplement's soluble_fiber_g. */
+export function supplementSolubleFiberBonus(
+  supplements: Supplement[] | undefined,
+  supplementsTaken: string[] | undefined | null
+): number {
+  const taken = new Set(supplementsTaken ?? []);
+
+  return (supplements ?? [])
+    .filter((s) => taken.has(s.id))
+    .reduce((total, s) => total + (Number(s.soluble_fiber_g) || 0), 0);
+}

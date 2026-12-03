@@ -13,6 +13,7 @@ interface FoodItem {
   fat_g: number;
   saturated_fat_g: number;
   fiber_g: number;
+  soluble_fiber_g?: number | null;
   added_sugar_g: number;
   sodium_mg: number;
   potassium_mg: number;
@@ -198,6 +199,7 @@ function FoodItemRow({ item, onUpdate }: FoodItemRowProps) {
   const [carbs, setCarbs] = useState(item.carbs_g.toString());
   const [fat, setFat] = useState(item.fat_g.toString());
   const [fiber, setFiber] = useState((item.fiber_g || 0).toString());
+  const [soluble, setSoluble] = useState((Number(item.soluble_fiber_g) || 0).toString());
   const [sugar, setSugar] = useState((item.added_sugar_g || 0).toString());
   const [satFat, setSatFat] = useState((item.saturated_fat_g || 0).toString());
   const [sodium, setSodium] = useState((item.sodium_mg || 0).toString());
@@ -216,6 +218,8 @@ function FoodItemRow({ item, onUpdate }: FoodItemRowProps) {
           carbs_g: parseFloat(carbs) || 0,
           fat_g: parseFloat(fat) || 0,
           fiber_g: parseFloat(fiber) || 0,
+          // Part of total fiber, so it can't exceed it.
+          soluble_fiber_g: Math.min(parseFloat(soluble) || 0, parseFloat(fiber) || 0),
           added_sugar_g: parseFloat(sugar) || 0,
           saturated_fat_g: parseFloat(satFat) || 0,
           sodium_mg: parseFloat(sodium) || 0,
@@ -252,6 +256,7 @@ function FoodItemRow({ item, onUpdate }: FoodItemRowProps) {
     setCarbs(item.carbs_g.toString());
     setFat(item.fat_g.toString());
     setFiber((item.fiber_g || 0).toString());
+    setSoluble((Number(item.soluble_fiber_g) || 0).toString());
     setSugar((item.added_sugar_g || 0).toString());
     setSatFat((item.saturated_fat_g || 0).toString());
     setSodium((item.sodium_mg || 0).toString());
@@ -320,6 +325,16 @@ function FoodItemRow({ item, onUpdate }: FoodItemRowProps) {
                 step="0.1"
                 value={fiber}
                 onChange={(e) => setFiber(e.target.value)}
+                className="mt-1 block w-full rounded border border-zinc-300 px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Soluble fiber (g)</label>
+              <input
+                type="number"
+                step="0.1"
+                value={soluble}
+                onChange={(e) => setSoluble(e.target.value)}
                 className="mt-1 block w-full rounded border border-zinc-300 px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               />
             </div>
@@ -434,7 +449,10 @@ function FoodItemRow({ item, onUpdate }: FoodItemRowProps) {
               <span>Carbs {Math.round(item.carbs_g)}g</span>
             </div>
             <div className="flex justify-end gap-x-3">
-              <span>Fiber {Math.round(item.fiber_g || 0)}g</span>
+              <span>
+                Fiber {Math.round(item.fiber_g || 0)}g
+                {Number(item.soluble_fiber_g) > 0 && ` (${Math.round(Number(item.soluble_fiber_g) * 10) / 10}g sol.)`}
+              </span>
               <span>Sugar {Math.round(item.added_sugar_g || 0)}g</span>
             </div>
             <div className="flex justify-end gap-x-3">

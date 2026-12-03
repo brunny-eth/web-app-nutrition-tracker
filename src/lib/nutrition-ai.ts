@@ -78,6 +78,7 @@ NUTRITIONAL DATA:
   - Plain dairy (milk, plain yogurt have 0g added sugar)
   - Vegetables
   Examples: A banana = 0g added sugar. Sweetened yogurt = count the added sweetener only. Soda = all sugar is added. Honey in tea = added sugar.
+- SOLUBLE FIBER: soluble_fiber_g is the soluble share of fiber_g, never more than it. Typical shares: oats/barley ~40-50% (1 cup cooked oatmeal ~2g), beans/lentils ~25-35%, citrus/apples/pears ~30-40%, most vegetables ~25-35%, wheat bran/whole wheat ~10-15%, nuts/seeds ~10-20% (flax ~30%), psyllium ~70%. Read it straight off a label when the label lists it.
 - POTASSIUM: Include potassium content in mg. Good sources include bananas (~400mg), potatoes (~900mg), spinach, avocados, beans.
 
 IMAGE HANDLING:
@@ -308,6 +309,7 @@ NUTRITIONAL DATA:
 - saturated_fat must never exceed total fat.
 - Dry vs cooked matters: use the state specified. "1 cup dry lentils" is roughly triple "1 cup cooked lentils". State which you assumed.
 - ADDED SUGAR: Only sugars added during processing/cooking, NOT natural sugars from whole fruits, plain dairy, or vegetables. Honey, syrup, and table sugar are added sugar.
+- SOLUBLE FIBER: soluble_fiber_g is the soluble share of fiber_g, never more than it. Typical shares: oats/barley ~40-50% (1 cup cooked oatmeal ~2g), beans/lentils ~25-35%, citrus/apples/pears ~30-40%, most vegetables ~25-35%, wheat bran/whole wheat ~10-15%, nuts/seeds ~10-20% (flax ~30%), psyllium ~70%. Read it straight off a label when the label lists it.
 - POTASSIUM: Include potassium in mg. Good sources include potatoes (~900mg each), beans and lentils, spinach, tomatoes, bananas (~400mg).
 
 RETURN ONE ITEM:

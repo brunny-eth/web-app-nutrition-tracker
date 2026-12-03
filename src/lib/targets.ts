@@ -29,3 +29,10 @@ export function saturatedFatPercentOfCalories(
   if (calories <= 0) return null;
   return ((saturatedFatG * CALORIES_PER_FAT_GRAM) / calories) * 100;
 }
+
+/**
+ * Daily soluble fiber goal, in grams. Soluble fiber is a subset of total fiber —
+ * the part (oats, beans, psyllium) that does the LDL-lowering work — so it's
+ * tracked inside the fiber number rather than alongside it.
+ */
+export const DEFAULT_SOLUBLE_FIBER_TARGET_G = 10;

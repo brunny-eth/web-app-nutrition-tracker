@@ -130,14 +130,14 @@ export function scoredConfigChanged(
 }
 
 /**
- * Compares the fields that affect scoring — id, name and fiber — ignoring order
+ * Compares the fields that affect scoring — id, name and fiber (total and soluble) — ignoring order
  * and ignoring `detail`, which is a free-text note the user can reword without
  * changing what any day was measured against.
  */
 function sameSupplements(a: Supplement[] | null, b: Supplement[] | null): boolean {
   const normalize = (list: Supplement[] | null) =>
     (list ?? [])
-      .map((s) => `${s.id}:${s.name}:${Number(s.fiber_g) || 0}`)
+      .map((s) => `${s.id}:${s.name}:${Number(s.fiber_g) || 0}:${Number(s.soluble_fiber_g) || 0}`)
       .sort()
       .join('|');
 

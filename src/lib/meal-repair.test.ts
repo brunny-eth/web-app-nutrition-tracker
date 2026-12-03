@@ -27,6 +27,7 @@ function item(overrides: Partial<FoodItem> = {}): FoodItem {
     fiber_g: 3,
     fiber_low: 2.7,
     fiber_high: 3.3,
+    soluble_fiber_g: 1,
     sodium_mg: 150,
     sodium_low: 135,
     sodium_high: 165,
@@ -61,6 +62,14 @@ describe('repairParsedMeal', () => {
     );
     expect(repaired.items[0].fiber_low).toBe(5);
     expect(repairs.some((r) => r.includes('fiber_low'))).toBe(true);
+  });
+
+  it('caps soluble fiber at total fiber', () => {
+    const { meal: repaired, repairs } = repairParsedMeal(
+      meal([item({ fiber_g: 3, soluble_fiber_g: 5 })])
+    );
+    expect(repaired.items[0].soluble_fiber_g).toBe(3);
+    expect(repairs.some((r) => r.includes('soluble'))).toBe(true);
   });
 
   it('pushes a high bound below the estimate up to it', () => {

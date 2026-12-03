@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withTrailingAverages } from '@/lib/trailing-average';
+import { withWeightTrend } from '@/lib/weight-trend';
 import {
   Line,
   XAxis,
@@ -26,6 +27,7 @@ interface ChartDataPoint {
   saturatedFat: number;
   satFatPercent: number | null;
   fiber: number;
+  solubleFiber: number;
   addedSugar: number;
   sodium: number;
   potassium: number;
@@ -57,6 +59,7 @@ interface Averages {
   avgPotassium: number;
   avgKNaRatio: number | null;
   avgFiber: number;
+  avgSolubleFiber: number;
   daysTracked: number;
 }
 
@@ -90,6 +93,7 @@ interface TrendsData {
     addedSugarLimit: number;
     sodiumLimit: number;
     fiberTarget: number;
+    solubleFiberTarget: number;
   };
   settings: {
     targetProtein: number | null;
@@ -131,6 +135,9 @@ export default function TrendsPage() {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
+  const formatTs = (ts: number) =>
+    new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const formatTooltipLabel = (label: any) => formatDate(String(label));
 
@@ -155,9 +162,9 @@ export default function TrendsPage() {
   const latestWeight = weightPoints.at(-1) ?? null;
   const weightChange =
     weightPoints.length >= 2 ? weightPoints[weightPoints.length - 1].weightLbs - weightPoints[0].weightLbs : null;
-  const weightSeries = withTrailingAverages(weightPoints, ['weightLbs']);
+  const weightSeries = withWeightTrend(weightPoints);
   const weightDomain = paddedDomain(
-    weightSeries.flatMap((p) => [p.weightLbs, p.weightLbsAvg7]).filter((v): v is number => v != null),
+    weightSeries.flatMap((p) => [p.weightLbs, p.weightTrend]).filter((v): v is number => v != null),
     MIN_WEIGHT_SPAN_LBS
   );
   // Uncertainty band for consumed calories, drawn as a transparent base plus the
@@ -178,6 +185,7 @@ export default function TrendsPage() {
     'addedSugar',
     'kNaRatio',
     'fiber',
+    'solubleFiber',
     'bpSystolic',
     'bpDiastolic',
   ]);
@@ -224,6 +232,11 @@ export default function TrendsPage() {
       target: '>1.5:1',
     },
     { label: 'Fiber', format: (a) => `${a.avgFiber}g`, target: `>${recommendations.fiberTarget}g` },
+    {
+      label: '↳ Soluble',
+      format: (a) => (a.avgSolubleFiber == null ? null : `${a.avgSolubleFiber}g`),
+      target: `>${recommendations.solubleFiberTarget}g`,
+    },
     { label: 'Days Tracked', format: (a) => String(a.daysTracked), target: '—' },
   ];
 
@@ -582,12 +595,14 @@ export default function TrendsPage() {
             <h2 className="mb-2 text-base font-medium text-zinc-900 dark:text-zinc-100">
               Fiber
             </h2>
-            <p className="mb-4 text-xs text-zinc-500">Target: &gt;{recommendations.fiberTarget}g/day</p>
+            <p className="mb-4 text-xs text-zinc-500">
+              Target: &gt;{recommendations.fiberTarget}g/day, of which &gt;{recommendations.solubleFiberTarget}g soluble
+            </p>
             {chartData.length === 0 ? (
               <p className="py-8 text-center text-zinc-500 text-sm">No data</p>
             ) : (
               <ResponsiveContainer width="100%" height={150}>
-                <ComposedChart data={trendData.map(d => ({ ...d, fiberTarget: recommendations.fiberTarget }))} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
+                <ComposedChart data={trendData.map(d => ({ ...d, fiberTarget: recommendations.fiberTarget, solubleFiberTarget: recommendations.solubleFiberTarget }))} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#27272a" opacity={0.3} />
                   <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 10, fill: '#71717a' }} />
                   <YAxis tick={{ fontSize: 10, fill: '#71717a' }} />
@@ -595,12 +610,22 @@ export default function TrendsPage() {
                     contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
                     labelFormatter={formatTooltipLabel}
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    formatter={(value: any, name: any) => [value == null ? '—' : Math.round(value as number) + 'g', name]}
+                    formatter={(value: any, name: any) => [
+                      value == null
+                        ? '—'
+                        : String(name).startsWith('Soluble')
+                          ? (value as number).toFixed(1) + 'g'
+                          : Math.round(value as number) + 'g',
+                      name,
+                    ]}
                   />
                   <Legend wrapperStyle={{ fontSize: '10px' }} />
                   <Line type="monotone" dataKey="fiberTarget" stroke="#065f46" strokeWidth={2} strokeDasharray="5 5" dot={false} name="Target" connectNulls />
                   <Line type="monotone" dataKey="fiber" stroke="#6ee7b7" strokeWidth={1.5} dot={{ r: 2 }} name="Consumed" connectNulls />
                   <Line type="monotone" dataKey="fiberAvg7" stroke="#10b981" strokeWidth={2.5} dot={false} name="7-day avg" connectNulls />
+                  {/* Soluble is part of the fiber above, so it always sits beneath it. */}
+                  <Line type="monotone" dataKey="solubleFiberTarget" stroke="#92400e" strokeWidth={1.5} strokeDasharray="5 5" dot={false} name="Soluble target" connectNulls />
+                  <Line type="monotone" dataKey="solubleFiberAvg7" stroke="#f59e0b" strokeWidth={2} dot={false} name="Soluble 7-day avg" connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>
             )}
@@ -628,7 +653,7 @@ export default function TrendsPage() {
                   )}
                 </>
               ) : (
-                'lbs · logged daily'
+                'lbs · weigh in as often as you like'
               )}
             </p>
             {weightPoints.length === 0 ? (
@@ -637,13 +662,16 @@ export default function TrendsPage() {
               <ResponsiveContainer width="100%" height={170}>
                 <ComposedChart data={weightSeries} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#27272a" opacity={0.3} />
-                  {/* Months of daily points, so let recharts thin the tick labels. */}
+                  {/* A real time axis, so weigh-ins a week apart sit a week apart
+                      instead of the same distance as consecutive days. */}
                   <XAxis
-                    dataKey="date"
-                    tickFormatter={formatDate}
+                    dataKey="ts"
+                    type="number"
+                    scale="time"
+                    domain={['dataMin', 'dataMax']}
+                    tickFormatter={formatTs}
                     tick={{ fontSize: 10, fill: '#71717a' }}
                     minTickGap={24}
-                    interval="preserveStartEnd"
                   />
                   <YAxis
                     tick={{ fontSize: 10, fill: '#71717a' }}
@@ -653,7 +681,7 @@ export default function TrendsPage() {
                   />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
-                    labelFormatter={formatTooltipLabel}
+                    labelFormatter={(ts) => formatTs(Number(ts))}
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     formatter={(value: any, name: any) => [
                       value == null ? '—' : (value as number).toFixed(1) + ' lbs',
@@ -667,10 +695,10 @@ export default function TrendsPage() {
                     stroke="#7dd3fc"
                     strokeWidth={1.5}
                     dot={weightSeries.length <= 45 ? { r: 2 } : false}
-                    name="Daily"
+                    name="Weigh-in"
                     connectNulls
                   />
-                  <Line type="monotone" dataKey="weightLbsAvg7" stroke="#0284c7" strokeWidth={2.5} dot={false} name="7-day avg" connectNulls />
+                  <Line type="monotone" dataKey="weightTrend" stroke="#0284c7" strokeWidth={2.5} dot={false} name="Trend" connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>
             )}

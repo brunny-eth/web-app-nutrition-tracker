@@ -41,6 +41,7 @@ export const FoodItemSchema = z.object({
   fiber_g: z.number().describe('Fiber in grams'),
   fiber_low: z.number().describe('Low estimate (90% CI)'),
   fiber_high: z.number().describe('High estimate (90% CI)'),
+  soluble_fiber_g: z.number().describe('Soluble fiber in grams: the part of fiber_g that dissolves in water (oats, beans, psyllium, citrus). A subset of fiber_g, never more than it'),
   sodium_mg: z.number().describe('Sodium in milligrams'),
   sodium_low: z.number().describe('Low estimate (90% CI)'),
   sodium_high: z.number().describe('High estimate (90% CI)'),
@@ -150,6 +151,7 @@ export interface DailySummary {
     fat: { value: number; low: number; high: number };
     saturated_fat: { value: number; low: number; high: number };
     fiber: { value: number; low: number; high: number };
+    soluble_fiber: number;
     sodium: { value: number; low: number; high: number };
     added_sugar: { value: number; low: number; high: number };
     potassium: { value: number; low: number; high: number };

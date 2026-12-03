@@ -17,6 +17,9 @@ export interface Supplement {
    * ticked. Optional because most supplements contribute none; absent reads as 0.
    */
   fiber_g?: number | null;
+
+  /** The soluble part of fiber_g (psyllium is ~70% soluble). Absent reads as 0. */
+  soluble_fiber_g?: number | null;
 }
 
 export interface Database {
@@ -34,6 +37,7 @@ export interface Database {
           sex: 'male' | 'female' | null;
           calorie_deficit: number;
           saturated_fat_percent: number;
+          soluble_fiber_target_g: number;
           protein_g_per_kg: number;
           protein_floor_g: number;
           supplements: Supplement[];
@@ -52,6 +56,7 @@ export interface Database {
           sex?: 'male' | 'female' | null;
           calorie_deficit?: number;
           saturated_fat_percent?: number;
+          soluble_fiber_target_g?: number;
           protein_g_per_kg?: number;
           protein_floor_g?: number;
           supplements?: Supplement[];
@@ -70,6 +75,7 @@ export interface Database {
           sex?: 'male' | 'female' | null;
           calorie_deficit?: number;
           saturated_fat_percent?: number;
+          soluble_fiber_target_g?: number;
           protein_g_per_kg?: number;
           protein_floor_g?: number;
           supplements?: Supplement[];
@@ -238,6 +244,7 @@ export interface Database {
           fiber_g: number;
           fiber_low: number;
           fiber_high: number;
+          soluble_fiber_g: number;
           sodium_mg: number;
           sodium_low: number;
           sodium_high: number;
@@ -278,6 +285,7 @@ export interface Database {
           fiber_g?: number;
           fiber_low?: number;
           fiber_high?: number;
+          soluble_fiber_g?: number;
           sodium_mg?: number;
           sodium_low?: number;
           sodium_high?: number;
@@ -318,6 +326,7 @@ export interface Database {
           fiber_g?: number;
           fiber_low?: number;
           fiber_high?: number;
+          soluble_fiber_g?: number;
           sodium_mg?: number;
           sodium_low?: number;
           sodium_high?: number;

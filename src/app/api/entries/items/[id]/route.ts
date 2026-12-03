@@ -55,6 +55,7 @@ export async function PATCH(
       carbs_g,
       fat_g,
       fiber_g,
+      soluble_fiber_g,
       added_sugar_g,
       saturated_fat_g,
       sodium_mg,
@@ -68,6 +69,7 @@ export async function PATCH(
       fat_g,
       saturated_fat_g,
       fiber_g,
+      soluble_fiber_g,
       added_sugar_g,
       sodium_mg,
       potassium_mg,
@@ -150,6 +152,11 @@ export async function PATCH(
     if (fiber_g !== undefined && fiber_g !== current.fiber_g) {
       updates.fiber_g = fiber_g;
       if (!overriddenFields.includes('fiber_g')) overriddenFields.push('fiber_g');
+    }
+
+    if (soluble_fiber_g !== undefined && soluble_fiber_g !== Number(current.soluble_fiber_g)) {
+      updates.soluble_fiber_g = soluble_fiber_g;
+      if (!overriddenFields.includes('soluble_fiber_g')) overriddenFields.push('soluble_fiber_g');
     }
 
     if (added_sugar_g !== undefined && added_sugar_g !== current.added_sugar_g) {

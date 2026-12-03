@@ -11,7 +11,7 @@ import { DailyChecklist, type ChecklistData } from '@/components/DailyChecklist'
 import { proteinTargetGrams, resolveActivityMultiplier } from '@/lib/tdee';
 import { aggregateItems } from '@/lib/aggregation';
 import { SavedMealList, type SavedMeal } from '@/components/SavedMealList';
-import { supplementFiberBonus } from '@/lib/supplements';
+import { supplementFiberBonus, supplementSolubleFiberBonus } from '@/lib/supplements';
 import type { Supplement } from '@/types/database';
 
 interface AuthStatus {
@@ -25,6 +25,7 @@ interface AuthStatus {
     sex: 'male' | 'female' | null;
     calorie_deficit: number;
     saturated_fat_percent: number;
+    soluble_fiber_target_g: number;
     protein_g_per_kg: number;
     protein_floor_g: number;
     supplements: Supplement[];
@@ -58,6 +59,7 @@ interface Entry {
     fiber_g: number;
     fiber_low: number;
     fiber_high: number;
+    soluble_fiber_g?: number | null;
     added_sugar_g: number;
     added_sugar_low: number;
     added_sugar_high: number;
@@ -222,6 +224,10 @@ export default function Home() {
   totals.fiber.value += fiberBonus;
   totals.fiber.low += fiberBonus;
   totals.fiber.high += fiberBonus;
+  totals.solubleFiber += supplementSolubleFiberBonus(
+    authStatus?.settings?.supplements,
+    checklist.supplements_taken
+  );
 
   // Calculate TDEE targets if settings available
   let targetCalories: number | undefined;
@@ -359,6 +365,8 @@ export default function Home() {
               protein={totals.protein}
               saturatedFat={totals.saturatedFat}
               fiber={totals.fiber}
+              solubleFiber={totals.solubleFiber}
+              solubleFiberTarget={authStatus.settings?.soluble_fiber_target_g}
               addedSugar={totals.addedSugar}
               sodium={totals.sodium}
               potassium={totals.potassium}

@@ -25,7 +25,7 @@ export async function GET() {
 
     const { data: settings, error } = await supabase
       .from('user_settings')
-      .select('id, email, name, weight_kg, height_cm, age_years, sex, calorie_deficit, saturated_fat_percent, protein_g_per_kg, protein_floor_g, supplements, timezone, created_at')
+      .select('id, email, name, weight_kg, height_cm, age_years, sex, calorie_deficit, saturated_fat_percent, soluble_fiber_target_g, protein_g_per_kg, protein_floor_g, supplements, timezone, created_at')
       .eq('id', userId)
       .single();
 
@@ -59,6 +59,7 @@ export async function PATCH(request: NextRequest) {
       sex,
       calorie_deficit,
       saturated_fat_percent,
+      soluble_fiber_target_g,
       protein_g_per_kg,
       protein_floor_g,
       supplements,
@@ -92,6 +93,7 @@ export async function PATCH(request: NextRequest) {
     if (sex !== undefined) updates.sex = sex || null;
     if (calorie_deficit !== undefined) updates.calorie_deficit = calorie_deficit;
     if (saturated_fat_percent !== undefined) updates.saturated_fat_percent = saturated_fat_percent;
+    if (soluble_fiber_target_g !== undefined) updates.soluble_fiber_target_g = soluble_fiber_target_g;
     if (protein_g_per_kg !== undefined) updates.protein_g_per_kg = protein_g_per_kg;
     if (protein_floor_g !== undefined) updates.protein_floor_g = protein_floor_g;
     if (supplements !== undefined) updates.supplements = supplements;
@@ -120,7 +122,7 @@ export async function PATCH(request: NextRequest) {
       .from('user_settings')
       .update(updates)
       .eq('id', userId)
-      .select('id, email, name, weight_kg, height_cm, age_years, sex, calorie_deficit, saturated_fat_percent, protein_g_per_kg, protein_floor_g, supplements, timezone')
+      .select('id, email, name, weight_kg, height_cm, age_years, sex, calorie_deficit, saturated_fat_percent, soluble_fiber_target_g, protein_g_per_kg, protein_floor_g, supplements, timezone')
       .single();
 
     if (updateError) {

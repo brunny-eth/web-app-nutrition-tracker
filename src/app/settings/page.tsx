@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Supplement } from '@/types/database';
-import { DEFAULT_SATURATED_FAT_PERCENT } from '@/lib/targets';
+import { DEFAULT_SATURATED_FAT_PERCENT, DEFAULT_SOLUBLE_FIBER_TARGET_G } from '@/lib/targets';
 
 interface Settings {
   id: string;
@@ -14,6 +14,7 @@ interface Settings {
   sex: 'male' | 'female' | null;
   calorie_deficit: number;
   saturated_fat_percent: number | null;
+  soluble_fiber_target_g: number | null;
   protein_g_per_kg: number | null;
   protein_floor_g: number | null;
   supplements: Supplement[] | null;
@@ -35,6 +36,7 @@ export default function SettingsPage() {
   const [sex, setSex] = useState<'male' | 'female' | ''>('');
   const [calorieDeficit, setCalorieDeficit] = useState('');
   const [satFatPercent, setSatFatPercent] = useState('');
+  const [solubleFiberTarget, setSolubleFiberTarget] = useState('');
   const [proteinGPerKg, setProteinGPerKg] = useState('');
   const [proteinFloor, setProteinFloor] = useState('');
   const [supplements, setSupplements] = useState<Supplement[]>([]);
@@ -68,6 +70,7 @@ export default function SettingsPage() {
       setSex(s.sex || '');
       setCalorieDeficit(s.calorie_deficit?.toString() || '500');
       setSatFatPercent(s.saturated_fat_percent?.toString() || String(DEFAULT_SATURATED_FAT_PERCENT));
+      setSolubleFiberTarget(s.soluble_fiber_target_g?.toString() || String(DEFAULT_SOLUBLE_FIBER_TARGET_G));
       setProteinGPerKg(s.protein_g_per_kg?.toString() || '1.8');
       setProteinFloor(s.protein_floor_g?.toString() || '150');
       setSupplements(s.supplements || []);
@@ -87,12 +90,13 @@ export default function SettingsPage() {
     setSupplements((prev) => [...prev, { id: `new_${prev.length}`, name: '', detail: '' }]);
   };
 
-  const updateSupplement = (index: number, field: 'name' | 'detail' | 'fiber_g', value: string) => {
+  const updateSupplement = (index: number, field: 'name' | 'detail' | 'fiber_g' | 'soluble_fiber_g', value: string) => {
     setSupplements((prev) =>
       prev.map((s, i) => {
         if (i !== index) return s;
         // Kept as typed until save so the field can be cleared while editing.
-        return { ...s, [field]: field === 'fiber_g' ? (value === '' ? null : Number(value)) : value };
+        const numeric = field === 'fiber_g' || field === 'soluble_fiber_g';
+        return { ...s, [field]: numeric ? (value === '' ? null : Number(value)) : value };
       })
     );
   };
@@ -112,6 +116,7 @@ export default function SettingsPage() {
         while (seen.has(id)) id = `${id}_`;
         seen.add(id);
         const fiber = Number(s.fiber_g);
+        const soluble = Number(s.soluble_fiber_g);
         return {
           id,
           name: s.name.trim(),
@@ -119,6 +124,11 @@ export default function SettingsPage() {
           // Omitted rather than stored as 0, so a snapshot comparison doesn't see a
           // change the first time an existing supplement is re-saved.
           fiber_g: Number.isFinite(fiber) && fiber > 0 ? fiber : undefined,
+          // Soluble is part of total fiber, so it can't exceed it.
+          soluble_fiber_g:
+            Number.isFinite(soluble) && soluble > 0 && Number.isFinite(fiber) && fiber > 0
+              ? Math.min(soluble, fiber)
+              : undefined,
         };
       });
   };
@@ -155,6 +165,7 @@ export default function SettingsPage() {
           sex: sex || null,
           calorie_deficit: parseInt(calorieDeficit) || 500,
           saturated_fat_percent: satFatPercent ? parseFloat(satFatPercent) : DEFAULT_SATURATED_FAT_PERCENT,
+          soluble_fiber_target_g: solubleFiberTarget ? parseFloat(solubleFiberTarget) : DEFAULT_SOLUBLE_FIBER_TARGET_G,
           protein_g_per_kg: proteinGPerKg ? parseFloat(proteinGPerKg) : 1.8,
           protein_floor_g: proteinFloor ? parseInt(proteinFloor) : 150,
           supplements: cleanedSupplements(),
@@ -339,6 +350,26 @@ export default function SettingsPage() {
                 </p>
               </div>
 
+              <div>
+                <label htmlFor="solubleFiber" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  Soluble Fiber Target (g)
+                </label>
+                <input
+                  id="solubleFiber"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value={solubleFiberTarget}
+                  onChange={(e) => setSolubleFiberTarget(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  placeholder={String(DEFAULT_SOLUBLE_FIBER_TARGET_G)}
+                />
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                  Daily goal for soluble fiber (oats, beans, psyllium), counted as part of total
+                  fiber. 5–10g a day is the range shown to lower LDL cholesterol.
+                </p>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="proteinPerKg" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
@@ -424,6 +455,17 @@ export default function SettingsPage() {
                           onChange={(e) => updateSupplement(i, 'fiber_g', e.target.value)}
                           placeholder="Fiber g"
                           aria-label="Fiber grams per dose"
+                          className="block w-24 shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        />
+                        {/* The soluble part of the fiber above, e.g. ~3.5g of 5g psyllium. */}
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={s.soluble_fiber_g ?? ''}
+                          onChange={(e) => updateSupplement(i, 'soluble_fiber_g', e.target.value)}
+                          placeholder="Soluble g"
+                          aria-label="Soluble fiber grams per dose"
                           className="block w-24 shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         />
                       </div>

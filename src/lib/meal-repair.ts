@@ -44,6 +44,15 @@ export function repairParsedMeal(meal: ParsedMeal): { meal: ParsedMeal; repairs:
       }
     }
 
+    if (!(fixed.soluble_fiber_g >= 0)) {
+      repairs.push(`${item.food_name}: soluble_fiber_g was negative (${fixed.soluble_fiber_g})`);
+      fixed.soluble_fiber_g = 0;
+    }
+    if (fixed.soluble_fiber_g > fixed.fiber_g) {
+      repairs.push(`${item.food_name}: soluble fiber exceeded total fiber`);
+      fixed.soluble_fiber_g = fixed.fiber_g;
+    }
+
     if (fixed.saturated_fat_g > fixed.fat_g) {
       repairs.push(`${item.food_name}: saturated fat exceeded total fat`);
       fixed.saturated_fat_g = fixed.fat_g;

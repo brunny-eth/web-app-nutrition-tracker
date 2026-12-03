@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
       fiber_g: item.fiber_g,
       fiber_low: item.fiber_low,
       fiber_high: item.fiber_high,
+      soluble_fiber_g: item.soluble_fiber_g,
       sodium_mg: item.sodium_mg,
       sodium_low: item.sodium_low,
       sodium_high: item.sodium_high,

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getUserId } from '@/lib/auth';
-import { supplementFiberBonus } from '@/lib/supplements';
+import { supplementFiberBonus, supplementSolubleFiberBonus } from '@/lib/supplements';
 import type { Supplement } from '@/types/database';
 import {
   FALLBACK_ACTIVITY_MULTIPLIER,
@@ -16,7 +16,11 @@ import {
 } from '@/lib/goal-history';
 import { addDaysToDateString } from '@/lib/date-resolution';
 import { roundLbs } from '@/lib/units';
-import { DEFAULT_SATURATED_FAT_PERCENT, saturatedFatPercentOfCalories } from '@/lib/targets';
+import {
+  DEFAULT_SATURATED_FAT_PERCENT,
+  DEFAULT_SOLUBLE_FIBER_TARGET_G,
+  saturatedFatPercentOfCalories,
+} from '@/lib/targets';
 
 // Averages are reported for every window regardless of which one the charts are
 // showing, so the fetch always spans the longest of them.
@@ -100,6 +104,7 @@ export async function GET(request: NextRequest) {
         fat_g,
         saturated_fat_g,
         fiber_g,
+        soluble_fiber_g,
         added_sugar_g,
         sodium_mg,
         potassium_mg
@@ -201,6 +206,7 @@ export async function GET(request: NextRequest) {
     fat: number;
     saturatedFat: number;
     fiber: number;
+    solubleFiber: number;
     addedSugar: number;
     sodium: number;
     potassium: number;
@@ -239,6 +245,7 @@ export async function GET(request: NextRequest) {
         fat: 0,
         saturatedFat: 0,
         fiber: 0,
+        solubleFiber: 0,
         addedSugar: 0,
         sodium: 0,
         potassium: 0,
@@ -259,6 +266,7 @@ export async function GET(request: NextRequest) {
       dailyData[date].fat += item.fat_g || 0;
       dailyData[date].saturatedFat += item.saturated_fat_g || 0;
       dailyData[date].fiber += item.fiber_g || 0;
+      dailyData[date].solubleFiber += Number(item.soluble_fiber_g) || 0;
       dailyData[date].addedSugar += item.added_sugar_g || 0;
       dailyData[date].sodium += item.sodium_mg || 0;
       dailyData[date].potassium += item.potassium_mg || 0;
@@ -272,6 +280,10 @@ export async function GET(request: NextRequest) {
   // logged won't show in trends, which is an acceptable edge case.
   Object.keys(dailyData).forEach((date) => {
     dailyData[date].fiber += supplementFiberBonus(
+      configForDate(date).supplements,
+      supplementsTakenByDate[date]
+    );
+    dailyData[date].solubleFiber += supplementSolubleFiberBonus(
       configForDate(date).supplements,
       supplementsTakenByDate[date]
     );
@@ -345,6 +357,7 @@ export async function GET(request: NextRequest) {
         ? withKNaRatio.reduce((sum, d) => sum + (d.kNaRatio || 0), 0) / withKNaRatio.length
         : null,
       avgFiber: Math.round(data.reduce((sum, d) => sum + d.fiber, 0) / data.length),
+      avgSolubleFiber: Math.round((data.reduce((sum, d) => sum + d.solubleFiber, 0) / data.length) * 10) / 10,
       daysTracked: data.length,
     };
   };
@@ -368,6 +381,7 @@ export async function GET(request: NextRequest) {
     addedSugarLimit: isMale ? 36 : 25,
     sodiumLimit: 2300,
     fiberTarget: isMale ? 38 : 25,
+    solubleFiberTarget: Number(settings?.soluble_fiber_target_g ?? DEFAULT_SOLUBLE_FIBER_TARGET_G),
   };
 
   // --- Supplement adherence ---

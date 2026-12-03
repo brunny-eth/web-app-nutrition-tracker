@@ -20,6 +20,8 @@ export interface DailyTotals {
   fat: NutrientTotal;
   saturatedFat: NutrientTotal;
   fiber: NutrientTotal;
+  /** A subset of fiber. A bare number: it has no estimate range of its own. */
+  solubleFiber: number;
   addedSugar: NutrientTotal;
   sodium: NutrientTotal;
   potassium: NutrientTotal;
@@ -48,6 +50,7 @@ export interface AggregatableItem {
   fiber_g?: number | null;
   fiber_low?: number | null;
   fiber_high?: number | null;
+  soluble_fiber_g?: number | null;
   added_sugar_g?: number | null;
   added_sugar_low?: number | null;
   added_sugar_high?: number | null;
@@ -74,6 +77,7 @@ export function aggregateItems(items: AggregatableItem[]): DailyTotals {
     fat: zero(),
     saturatedFat: zero(),
     fiber: zero(),
+    solubleFiber: 0,
     addedSugar: zero(),
     sodium: zero(),
     potassium: zero(),
@@ -86,6 +90,7 @@ export function aggregateItems(items: AggregatableItem[]): DailyTotals {
     add(totals.fat, item.fat_g, item.fat_low, item.fat_high);
     add(totals.saturatedFat, item.saturated_fat_g, item.saturated_fat_low, item.saturated_fat_high);
     add(totals.fiber, item.fiber_g, item.fiber_low, item.fiber_high);
+    totals.solubleFiber += Number(item.soluble_fiber_g) || 0;
     add(totals.addedSugar, item.added_sugar_g, item.added_sugar_low, item.added_sugar_high);
     add(totals.sodium, item.sodium_mg, item.sodium_low, item.sodium_high);
     add(totals.potassium, item.potassium_mg, item.potassium_low, item.potassium_high);

@@ -1,6 +1,10 @@
 'use client';
 
-import { DEFAULT_SATURATED_FAT_PERCENT, saturatedFatLimitGrams } from '@/lib/targets';
+import {
+  DEFAULT_SATURATED_FAT_PERCENT,
+  DEFAULT_SOLUBLE_FIBER_TARGET_G,
+  saturatedFatLimitGrams,
+} from '@/lib/targets';
 
 interface NutrientValue {
   value: number;
@@ -13,6 +17,9 @@ interface DailySummaryProps {
   protein: NutrientValue;
   saturatedFat: NutrientValue;
   fiber: NutrientValue;
+  /** Grams of soluble fiber, already included in `fiber`. */
+  solubleFiber: number;
+  solubleFiberTarget?: number;
   addedSugar: NutrientValue;
   sodium: NutrientValue;
   potassium: NutrientValue;
@@ -70,6 +77,8 @@ export function DailySummary({
   protein,
   saturatedFat,
   fiber,
+  solubleFiber,
+  solubleFiberTarget = DEFAULT_SOLUBLE_FIBER_TARGET_G,
   addedSugar,
   sodium,
   potassium,
@@ -124,7 +133,9 @@ export function DailySummary({
           high={fiber.high}
           unit="g"
           recommendation={recs.fiber}
-        />
+        >
+          <SolubleFiberLine value={solubleFiber} target={solubleFiberTarget} />
+        </SecondaryCard>
         <SecondaryCard
           label="Added Sugar"
           value={addedSugar.value}
@@ -245,9 +256,10 @@ interface SecondaryCardProps {
   high: number;
   unit: string;
   recommendation?: Recommendation;
+  children?: React.ReactNode;
 }
 
-function SecondaryCard({ label, value, low, high, unit, recommendation }: SecondaryCardProps) {
+function SecondaryCard({ label, value, low, high, unit, recommendation, children }: SecondaryCardProps) {
   // Determine status based on recommendation type
   let status: 'good' | 'warning' | 'bad' | 'neutral' = 'neutral';
   let statusText = '';
@@ -352,6 +364,35 @@ function SecondaryCard({ label, value, low, high, unit, recommendation }: Second
           {statusText}
         </p>
       )}
+
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Soluble fiber, shown inside the fiber card because it's part of that number
+ * rather than a separate nutrient. Its own mini bar against its own goal.
+ */
+function SolubleFiberLine({ value, target }: { value: number; target: number }) {
+  const reached = target > 0 && value >= target;
+  const progress = target > 0 ? Math.min((value / target) * 100, 100) : 0;
+  const rounded = Math.round(value * 10) / 10;
+
+  return (
+    <div className="mt-2 border-t border-zinc-200/70 pt-1.5 dark:border-zinc-700/60">
+      <p className="flex justify-between text-[10px] text-zinc-500 dark:text-zinc-400">
+        <span>Soluble</span>
+        <span className={reached ? 'text-green-600 dark:text-green-400' : undefined}>
+          {rounded} / {target}g
+        </span>
+      </p>
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+        <div
+          className="h-full rounded-full transition-all"
+          style={{ width: `${progress}%`, backgroundColor: reached ? '#22c55e' : '#f59e0b' }}
+        />
+      </div>
     </div>
   );
 }

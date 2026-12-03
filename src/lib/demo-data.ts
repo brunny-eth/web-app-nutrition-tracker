@@ -32,7 +32,7 @@ export const DEMO_SUPPLEMENTS = [
   { id: 'creatine', name: 'Creatine', detail: '5 g monohydrate' },
   { id: 'vitamin-d', name: 'Vitamin D3', detail: '2000 IU with breakfast' },
   { id: 'omega-3', name: 'Omega-3', detail: '1 g EPA/DHA' },
-  { id: 'psyllium', name: 'Psyllium husk', detail: '1 tbsp in water', fiber_g: 5 },
+  { id: 'psyllium', name: 'Psyllium husk', detail: '1 tbsp in water', fiber_g: 5, soluble_fiber_g: 3.5 },
 ];
 
 /**
@@ -555,6 +555,7 @@ export interface DemoItem {
   fiber_g: number;
   fiber_low: number;
   fiber_high: number;
+  soluble_fiber_g: number;
   sodium_mg: number;
   sodium_low: number;
   sodium_high: number;
@@ -654,6 +655,8 @@ function expandItem(tuple: ItemTuple, scale: number): DemoItem {
     fiber_g: fib,
     fiber_low: fibLow,
     fiber_high: fibHigh,
+    // Roughly the soluble share of a mixed diet; the meal table doesn't split fiber.
+    soluble_fiber_g: round1(fib * 0.3),
     sodium_mg: na,
     sodium_low: naLow,
     sodium_high: naHigh,

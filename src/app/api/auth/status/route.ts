@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
 import { getUserId } from '@/lib/auth';
-import { DEFAULT_SATURATED_FAT_PERCENT } from '@/lib/targets';
+import { DEFAULT_SATURATED_FAT_PERCENT, DEFAULT_SOLUBLE_FIBER_TARGET_G } from '@/lib/targets';
 import { ensureDemoSeeded } from '@/lib/demo-seed';
 
 /**
@@ -64,6 +64,7 @@ export async function GET() {
           sex: data.sex,
           calorie_deficit: data.calorie_deficit,
           saturated_fat_percent: data.saturated_fat_percent ?? DEFAULT_SATURATED_FAT_PERCENT,
+          soluble_fiber_target_g: Number(data.soluble_fiber_target_g ?? DEFAULT_SOLUBLE_FIBER_TARGET_G),
           protein_g_per_kg: data.protein_g_per_kg ?? 1.8,
           protein_floor_g: data.protein_floor_g ?? 150,
           supplements: data.supplements ?? [],

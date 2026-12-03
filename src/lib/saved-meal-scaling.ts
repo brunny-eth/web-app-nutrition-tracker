@@ -14,7 +14,7 @@ const SCALED_FIELDS = [
   'carbs_g', 'carbs_low', 'carbs_high',
   'fat_g', 'fat_low', 'fat_high',
   'saturated_fat_g', 'saturated_fat_low', 'saturated_fat_high',
-  'fiber_g', 'fiber_low', 'fiber_high',
+  'fiber_g', 'fiber_low', 'fiber_high', 'soluble_fiber_g',
   'sodium_mg', 'sodium_low', 'sodium_high',
   'added_sugar_g', 'added_sugar_low', 'added_sugar_high',
   'potassium_mg', 'potassium_low', 'potassium_high',
